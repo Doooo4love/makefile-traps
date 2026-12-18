@@ -1,0 +1,38 @@
+# Deliberately awful Makefile. Every section is a trap; do not use.
+# (Named Makefile.bad so nothing picks it up as a real Makefile.)
+
+CC = gcc
+CFLAGS := $(DEBUG) -O2
+DEBUG = -g
+COLOR = #ff8800
+OBJS := $(wildcard *.o)
+STAMP := $(shell date +%s)
+PREFIX = /usr/local
+PREFIX ?= /opt/app
+FLAGS = -Wall
+FLAGS = -Wextra
+SELF = $(SELF) -x
+
+.PHONY: app.o
+app.o: app.c
+	$(CC) $(CFLAGS) -c app.c -o $@
+
+app: dirs $(OBJS)
+	$(CC) $(OBJS) -o $@
+	make -C plugins
+
+dirs:
+	mkdir -p build
+
+deploy:
+	cd build
+	export TOKEN=secret
+	./deploy.sh --home $HOME --first $1
+	cd /srv/app; ./restart.sh
+
+clean:
+    rm -f app $(OBJS)
+
+test:
+	-./run-tests
+	@echo "built at $(STAMP) with $(COLOR)"
